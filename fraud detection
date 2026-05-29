@@ -1,0 +1,100 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix
+)
+from google.colab import files
+
+uploaded = files.upload()
+df = pd.read_csv("creditcard.csv")
+
+print("Dataset Shape:", df.shape)
+
+
+X = df.drop("Class", axis=1)
+y = df["Class"]
+
+# ==========================
+# TRAIN TEST SPLIT
+# ==========================
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+# ==========================
+# MODEL TRAINING
+# ==========================
+
+print("\nTraining Model...")
+
+model = RandomForestClassifier(
+    n_estimators=100,
+    random_state=42
+)
+
+model.fit(X_train, y_train)
+
+# ==========================
+# PREDICTIONS
+# ==========================
+
+y_pred = model.predict(X_test)
+
+# ==========================
+# EVALUATION
+# ==========================
+
+print("\nAccuracy:")
+print(accuracy_score(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+cm = confusion_matrix(y_test, y_pred)
+print(cm)
+
+# ==========================
+# FRAUD COUNTS
+# ==========================
+
+fraud_count = df["Class"].value_counts()
+
+plt.figure(figsize=(5,4))
+plt.bar(["Normal", "Fraud"], fraud_count)
+plt.title("Fraud vs Normal Transactions")
+plt.show()
+
+# ==========================
+# TEST SAMPLE
+# ==========================
+
+sample = X_test.iloc[0:1]
+
+prediction = model.predict(sample)
+
+if prediction[0] == 1:
+    print("\nFraud Transaction Detected")
+else:
+    print("\nLegitimate Transaction")
+
+# ==========================
+# SAVE MODEL
+# ==========================
+
+import joblib
+
+joblib.dump(model, "fraud_model.pkl")
+
+print("\nModel saved as fraud_model.pkl")
